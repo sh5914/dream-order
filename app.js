@@ -17,6 +17,11 @@ if (!firebase.apps.length) {
 }
 const db = firebase.firestore();
 
+// ランキングの監督名をHTMLとして実行させないための変換（XSS対策）
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 // ==========================================
 // 2. ゲームの基本設定
 // ==========================================
@@ -161,7 +166,7 @@ async function loadTitleRankings() {
             
             html += `<tr>
                 <td class="${rankClass}" style="text-align:center; padding: 12px;">${rank}位</td>
-                <td style="padding: 12px;">${data.name}</td>
+                <td style="padding: 12px;">${escapeHtml(data.name)}</td>
                 <td style="text-align:center; color:#f1c40f; font-weight:bold; padding: 12px;">${scoreText}</td>
             </tr>`;
             rank++;
@@ -471,7 +476,7 @@ async function loadRankings() {
             
             html += `<tr>
                 <td class="${rankClass}" style="text-align:center;">${rank}位</td>
-                <td>${data.name}</td>
+                <td>${escapeHtml(data.name)}</td>
                 <td style="text-align:center; color:#f1c40f; font-weight:bold;">${scoreText}</td>
             </tr>`;
             rank++;
